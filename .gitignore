@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.venv/
+env/
+venv/
+
+# Environment and secrets
+.env
+*.pem
+*.key
+*.csr
+mongo-keyfile
+
+# Local MongoDB binaries and data
+mongodb-bin/
+data/
+mongodb.zip
+
+# Runtime artifacts and backups
+chapter-14/backups/
+chapter-14/logs/
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
