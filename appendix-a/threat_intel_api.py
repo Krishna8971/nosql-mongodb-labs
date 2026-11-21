@@ -41,6 +41,7 @@ from appendix_a.threat_intel_db import (
     semantic_threat_search
 )
 from appendix_a.scanner_bot import PlatformScanner, apply_confirmed_mitigation, get_scanner_daemon
+from appendix_a.llm_engine import call_nvidia_llm, DEFAULT_MODEL
 
 load_dotenv()
 
@@ -212,6 +213,53 @@ def generate_threat_intelligence_response(
     if not matched_threats:
         matched_threats = retrieved_threats[:3]
 
+    # 4. Invoke Smart NVIDIA NIM LLM / SLM with MongoDB RAG context
+    llm_res = call_nvidia_llm(
+        user_query=user_msg,
+        retrieved_threats=matched_threats,
+        platform_scope=detected_platform
+    )
+
+    if llm_res.get("success") and llm_res.get("content"):
+        response_text = llm_res["content"]
+        # If there's an active threat with a mitigation script, register a pending confirmation
+        for t in matched_threats:
+            if t.get("status") in ["Active", "Evolving"] and t.get("mitigation_script"):
+                task_id = f"TASK-{t['threat_id']}"
+                db["remediation_tasks"].update_one(
+                    {"task_id": task_id},
+                    {"$set": {
+                        "task_id": task_id,
+                        "threat_id": t["threat_id"],
+                        "title": f"Mitigation for {t['title']}",
+                        "platform": t["platform"],
+                        "severity": t["severity"],
+                        "status": "PENDING_CONFIRMATION",
+                        "mitigation_script": t["mitigation_script"],
+                        "created_at": datetime.now(timezone.utc)
+                    }},
+                    upsert=True
+                )
+                response_text += (
+                    f"\n\n---\n⚠️ **Conversational Confirmation Prompt:**\n"
+                    f"A mitigation script is staged for `{t['title']}` (Task: `{task_id}`). "
+                    f"Reply **'yes'** or **'confirm'** to execute this mitigation in MongoDB."
+                )
+                return {
+                    "response": response_text,
+                    "citations": [{"threat_id": t.get("threat_id"), "title": t.get("title")}],
+                    "awaiting_confirmation": True,
+                    "target_task_id": task_id,
+                    "llm_model": llm_res.get("model")
+                }
+        return {
+            "response": response_text,
+            "citations": [{"threat_id": t.get("threat_id"), "title": t.get("title")} for t in matched_threats],
+            "awaiting_confirmation": False,
+            "llm_model": llm_res.get("model")
+        }
+
+    # Deterministic fallback format if LLM was unreachable
     response_text = f"### 🛡️ Threat Intelligence Report\n\n"
     if detected_platform != "All":
         response_text += f"**Platform Scope:** `{detected_platform}` | "

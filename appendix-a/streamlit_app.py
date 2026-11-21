@@ -32,6 +32,7 @@ from appendix_a.threat_intel_db import (
     execute_remediation_transaction
 )
 from appendix_a.scanner_bot import PlatformScanner, apply_confirmed_mitigation
+from appendix_a.llm_engine import call_nvidia_llm, SUPPORTED_MODELS, DEFAULT_MODEL
 
 # --- Page Configuration ---
 st.set_page_config(
@@ -130,6 +131,16 @@ if "awaiting_confirmation_task" not in st.session_state:
 st.sidebar.image("https://img.icons8.com/color/96/shield.png", width=70)
 st.sidebar.title("Threat Intelligence")
 st.sidebar.caption("Jain University - NoSQL MongoDB Capstone")
+
+st.sidebar.markdown("---")
+st.sidebar.subheader("🤖 Smart Inference Engine")
+selected_model = st.sidebar.selectbox(
+    "Active LLM / SLM Model",
+    SUPPORTED_MODELS,
+    index=0
+)
+st.sidebar.caption("⚡ Powered by NVIDIA NIM API: `nvapi-***`")
+st.sidebar.success("🟢 NVIDIA NIM Connected")
 
 st.sidebar.markdown("---")
 sidebar_platform = st.sidebar.selectbox(
@@ -273,33 +284,29 @@ with tab_chat:
                 else:
                     reply += "✅ No active unmitigated risks identified on this platform."
 
-        # 3. Otherwise: Perform RAG Search over Threat Intelligence Catalog
+        # 3. Otherwise: Perform RAG Search over Threat Intelligence Catalog & invoke NVIDIA NIM
         else:
-            with st.spinner("Querying Threat Intelligence Knowledge Base..."):
+            with st.spinner(f"Querying NVIDIA NIM ({selected_model}) with MongoDB RAG context..."):
                 retrieved = semantic_threat_search(
                     user_input,
                     platform_filter=sidebar_platform if sidebar_platform != "All" else None,
                     top_k=3
                 )
 
+                llm_res = call_nvidia_llm(
+                    user_query=user_input,
+                    retrieved_threats=retrieved,
+                    platform_scope=sidebar_platform,
+                    model=selected_model
+                )
+
+                reply = llm_res.get("content", "")
+                reasoning_note = llm_res.get("reasoning")
+
+                # If there are active threats with mitigation scripts, stage task for confirmation
                 if retrieved:
                     top_threat = retrieved[0]
-                    reply = (
-                        f"### 🎯 Relevant Threat Intelligence: **{top_threat['title']}**\n\n"
-                        f"- **Threat ID:** `{top_threat['threat_id']}` | **CVE:** `{top_threat.get('cve_id', 'N/A')}`\n"
-                        f"- **Platform:** `{top_threat['platform']}` | **Status:** **{top_threat['status']}**\n"
-                        f"- **Severity:** `{top_threat['severity']}` | **CVSS Score:** `{top_threat['cvss_score']}`\n"
-                        f"- **Threat Actor:** `{top_threat.get('threat_actor', 'Unknown')}`\n\n"
-                        f"**Attack Vector:**\n{top_threat.get('attack_vector', 'N/A')}\n\n"
-                        f"**MITRE ATT&CK Tactics:** `{', '.join(top_threat.get('mitre_tactics', []))}`\n\n"
-                        f"**Recommended Remediation Procedure:**\n{top_threat.get('remediation_procedure', 'N/A')}\n\n"
-                        f"**Mitigation Script ({top_threat.get('script_platform', top_threat['platform'])}):**\n"
-                        f"```bash\n{top_threat.get('mitigation_script', '# No automatic script specified')}\n```\n\n"
-                    )
-
-                    # If threat is Active and has script, offer to execute
                     if top_threat.get("status") in ["Active", "Evolving"] and top_threat.get("mitigation_script"):
-                        # Ensure a task exists
                         task_id = f"TASK-{top_threat['threat_id']}"
                         db["remediation_tasks"].update_one(
                             {"task_id": task_id},
@@ -317,22 +324,18 @@ with tab_chat:
                         )
                         st.session_state.awaiting_confirmation_task = task_id
                         reply += (
-                            f"⚠️ **Conversational Confirmation Prompt:**\n"
-                            f"Would you like me to execute this mitigation for **{top_threat['title']}**? "
-                            f"Reply **'yes'** or **'confirm'** to execute."
+                            f"\n\n---\n⚠️ **Conversational Confirmation Prompt:**\n"
+                            f"Would you like me to execute this mitigation script for **{top_threat['title']}** (Task: `{task_id}`)? "
+                            f"Reply **'yes'** or **'confirm'** to apply this fix to the system."
                         )
 
-                    # Include other matched threats as citations
-                    if len(retrieved) > 1:
-                        reply += "\n\n---\n**Other Closely Related Threats Identified:**\n"
-                        for other in retrieved[1:]:
-                            reply += f"- **[{other['platform']}] {other['threat_id']}** ({other['status']}, CVSS {other['cvss_score']}): {other['title']}\n"
-                else:
-                    reply = "I couldn't find an exact matching threat profile. Try asking about a platform like Windows, Linux, or macOS, or specific threats like Follina, XZ Utils, or BLASTPASS."
+                # Show reasoning note if available
+                if reasoning_note and len(reasoning_note) > 100:
+                    reply += f"\n\n<details><summary>🧠 <i>Model Reasoning & Chain of Thought ({selected_model})</i></summary>\n\n```text\n{reasoning_note[:1500]}\n...\n```\n</details>"
 
         # Display and record bot reply
         with st.chat_message("assistant"):
-            st.markdown(reply)
+            st.markdown(reply, unsafe_allow_html=True)
         st.session_state.messages.append({"role": "assistant", "content": reply})
         st.rerun()
 
