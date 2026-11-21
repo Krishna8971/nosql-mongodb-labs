@@ -58,13 +58,13 @@ This executes all 18 exercises sequentially and outputs detailed execution summa
 
 ### 4. Launch the Interactive Streamlit Web UI
 ```bash
-streamlit run appendix-a/streamlit_app.py
+python -m streamlit run appendix-a/streamlit_app.py
 ```
 Open `http://localhost:8501` in your browser.
 
 ### 5. Launch the FastAPI Backend (Optional / REST API)
 ```bash
-uvicorn appendix-a.threat_intel_api:app --host 0.0.0.0 --port 8000 --reload
+python -m uvicorn appendix_a.threat_intel_api:app --host 0.0.0.0 --port 8000 --reload
 ```
 Interactive Swagger docs available at `http://localhost:8000/docs`.
 
