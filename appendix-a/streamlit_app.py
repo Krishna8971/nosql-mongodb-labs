@@ -520,15 +520,16 @@ with tab_exercises:
         })
         st.success(f"Inserted document ID: {ins.inserted_id}")
         doc = db["threats"].find_one({"threat_id": test_id})
-        st.json(doc, default=str)
+        st.json(json.loads(json.dumps(doc, default=str)))
         db["threats"].delete_one({"threat_id": test_id})
         st.caption("Document cleaned up successfully.")
 
     elif "Ex 03" in selected_ex:
         st.markdown("#### JSON Schema Validator Definition")
         col_info = db.command("listCollections", filter={"name": "threats"})
-        validator_json = col_info["cursor"]["firstBatch"][0].get("options", {}).get("validator", {})
-        st.json(validator_json)
+        first_batch = col_info.get("cursor", {}).get("firstBatch", [])
+        validator_json = first_batch[0].get("options", {}).get("validator", {}) if first_batch else {}
+        st.json(json.loads(json.dumps(validator_json, default=str)))
 
     elif "Ex 05" in selected_ex:
         st.markdown("#### Real-Time Aggregation Analytics")
@@ -550,7 +551,7 @@ with tab_exercises:
     elif "Ex 06" in selected_ex:
         st.markdown("#### Active Indexes & ESR Rule Verification")
         indexes = db["threats"].index_information()
-        st.json(indexes)
+        st.json(json.loads(json.dumps(indexes, default=str)))
 
     elif "Ex 10" in selected_ex:
         st.markdown("#### Multi-Document ACID Transaction Workflow")
