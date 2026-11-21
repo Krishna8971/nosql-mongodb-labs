@@ -27,3 +27,7 @@ chapter-14/logs/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Windows directory junctions
+appendix_a
+

@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  threat-mongodb:
+    image: mongo:7.0.14
+    container_name: threat_intel_mongo
+    restart: always
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_DATABASE: threat_intel_db
+    volumes:
+      - mongo_data:/data/db
+
+  threat-intel-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: threat_intel_service
+    restart: always
+    ports:
+      - "8000:8000"
+      - "8501:8501"
+    environment:
+      - MONGO_URI=mongodb://threat-mongodb:27017
+      - THREAT_DB_NAME=threat_intel_db
+    depends_on:
+      - threat-mongodb
+
+volumes:
+  mongo_data:

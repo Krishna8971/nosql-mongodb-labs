@@ -96,9 +96,40 @@ Chapters/
 ├── chapter-18/                        # Comparative Capstone
 │   ├── lab_01_comparative_capstone.py# Multi-pattern fraud detection benchmark
 │   └── lab_02_comparative_report.py  # Markdown comparative analysis generator
+├── appendix-a/                        # Capstone: Threat Intelligence & Automated Remediation
+│   ├── threat_intel_db.py             # Schema validation, indexing & ACID transactions
+│   ├── scanner_bot.py                 # Platform vulnerability scanner & background daemon
+│   ├── threat_intel_api.py            # FastAPI REST backend with conversational confirmation
+│   ├── streamlit_app.py               # Interactive Streamlit UI (Chat, Catalog, Scanner, Labs)
+│   ├── demo_threat_intel.py           # Demonstration of Exercises 1-18 over Threat Intelligence
+│   ├── requirements.txt               # App-specific dependencies
+│   ├── Dockerfile                     # Container deployment image
+│   ├── docker-compose.yml             # Turnkey MongoDB + App orchestration
+│   └── README.md                      # Detailed Appendix A architecture documentation
 ├── .env.example
 ├── .gitignore
 └── requirements.txt
+```
+
+---
+
+## Appendix A: Threat Intelligence Capstone & Remediation Bot
+
+A production-grade Capstone application demonstrating **Exercises 1 through 18** applied to **Threat Intelligence**:
+- Interactive conversational chat querying **Anticipated, Active, Evolving, and Resolved** threats across **Windows, Linux, macOS, Android, and iOS**.
+- **Automated Platform Vulnerability Scanner** running as a background service to detect high-risk configurations, open ports, and vulnerable libraries.
+- **Conversational Confirmation**: Safe mitigation execution where scripts are applied **only after user confirmation in chat**, committed via **MongoDB multi-document ACID transactions**.
+
+### How to Run Appendix A:
+```bash
+# 1. Run the comprehensive Exercises 1-18 demonstration suite:
+python appendix-a/demo_threat_intel.py
+
+# 2. Launch the Streamlit interactive web interface:
+streamlit run appendix-a/streamlit_app.py
+
+# 3. Launch the FastAPI backend:
+uvicorn appendix-a.threat_intel_api:app --host 0.0.0.0 --port 8000 --reload
 ```
 
 ---
