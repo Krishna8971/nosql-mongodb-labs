@@ -126,10 +126,10 @@ A production-grade Capstone application demonstrating **Exercises 1 through 18**
 python appendix-a/demo_threat_intel.py
 
 # 2. Launch the Streamlit interactive web interface:
-streamlit run appendix-a/streamlit_app.py
+python -m streamlit run appendix-a/streamlit_app.py
 
 # 3. Launch the FastAPI backend:
-uvicorn appendix-a.threat_intel_api:app --host 0.0.0.0 --port 8000 --reload
+python -m uvicorn appendix_a.threat_intel_api:app --host 0.0.0.0 --port 8000 --reload
 ```
 
 ---
