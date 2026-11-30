@@ -9,6 +9,8 @@ venv/
 
 # Environment and secrets
 .env
+*.env
+atlas-credentials.env
 *.pem
 *.key
 *.csr

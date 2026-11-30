@@ -11,23 +11,33 @@ Usage:
 """
 
 import os
+import re
 from pymongo import MongoClient
 from dotenv import load_dotenv
 
 load_dotenv()
+# Also load MongoDB Atlas credentials file if present
+_atlas_env = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "atlas-credentials.env")
+if os.path.exists(_atlas_env):
+    load_dotenv(_atlas_env, override=False)
 
 _client: MongoClient | None = None
+
+
+def _mask_uri(uri: str) -> str:
+    """Mask password in MongoDB connection URI before logging."""
+    return re.sub(r"(://[^:]+:)[^@]+(@)", r"\1***\2", uri)
 
 
 def get_client(uri: str | None = None) -> MongoClient:
     """Return a singleton MongoClient. Reuses existing connection if available."""
     global _client
     if _client is None:
-        connection_uri = uri or os.getenv("MONGO_URI", "mongodb://localhost:27017")
-        _client = MongoClient(connection_uri, serverSelectionTimeoutMS=5000)
+        connection_uri = uri or os.getenv("MONGO_URI") or os.getenv("MONGODB_URI") or "mongodb://localhost:27017"
+        _client = MongoClient(connection_uri, serverSelectionTimeoutMS=8000)
         # Force connection to raise errors early
         _client.admin.command("ping")
-        print(f"[OK] Connected to MongoDB at {connection_uri}")
+        print(f"[OK] Connected to MongoDB at {_mask_uri(connection_uri)}")
     return _client
 
 

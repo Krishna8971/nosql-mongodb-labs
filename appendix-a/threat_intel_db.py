@@ -30,22 +30,25 @@ from pymongo.errors import PyMongoError, OperationFailure
 from dotenv import load_dotenv
 
 load_dotenv()
+_atlas_env = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "atlas-credentials.env")
+if os.path.exists(_atlas_env):
+    load_dotenv(_atlas_env, override=False)
 
 DB_NAME = os.getenv("THREAT_DB_NAME", "threat_intel_db")
-MONGO_URI = os.getenv("MONGO_URI", "mongodb://localhost:27017")
-REPLICA_SET_URI = os.getenv("REPLICA_SET_URI", "mongodb://127.0.0.1:27018,127.0.0.1:27019,127.0.0.1:27020/?replicaSet=rs0")
+MONGO_URI = os.getenv("MONGO_URI") or os.getenv("MONGODB_URI") or "mongodb://localhost:27017"
+REPLICA_SET_URI = os.getenv("REPLICA_SET_URI") or MONGO_URI
 
 
 def get_mongo_client(use_replica_set: bool = False) -> MongoClient:
     """Return a connected MongoClient, preferring replica set for ACID transactions."""
     uri = REPLICA_SET_URI if use_replica_set else MONGO_URI
     try:
-        client = MongoClient(uri, serverSelectionTimeoutMS=2500)
+        client = MongoClient(uri, serverSelectionTimeoutMS=6000)
         client.admin.command("ping")
         return client
     except Exception:
         # Fallback to standard URI
-        client = MongoClient(MONGO_URI, serverSelectionTimeoutMS=2500)
+        client = MongoClient(MONGO_URI, serverSelectionTimeoutMS=6000)
         return client
 
 

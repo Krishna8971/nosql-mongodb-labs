@@ -30,10 +30,13 @@ def main():
     wt = status.get("wiredTiger", {})
     cache = wt.get("cache", {})
 
+    def _fmt_bytes(val):
+        return f"{val:>15,} bytes" if isinstance(val, (int, float)) else f"{str(val):>15}"
+
     print("\n=== WiredTiger Cache Metrics ===")
-    print(f"  Cache max:          {cache.get('maximum bytes configured', 'N/A'):>15,} bytes")
-    print(f"  Cache in use:       {cache.get('bytes currently in the cache', 'N/A'):>15,} bytes")
-    print(f"  Dirty bytes:        {cache.get('tracked dirty bytes in the cache', 'N/A'):>15,} bytes")
+    print(f"  Cache max:          {_fmt_bytes(cache.get('maximum bytes configured', 'N/A (Atlas M0)'))}")
+    print(f"  Cache in use:       {_fmt_bytes(cache.get('bytes currently in the cache', 'N/A (Atlas M0)'))}")
+    print(f"  Dirty bytes:        {_fmt_bytes(cache.get('tracked dirty bytes in the cache', 'N/A (Atlas M0)'))}")
     print(f"  Pages evicted:      {cache.get('eviction pages evicted by application threads', 0):>15,}")
     print(f"  Pages read:         {cache.get('pages read into cache', 0):>15,}")
 
@@ -46,7 +49,7 @@ def main():
         print(f"  Range {query_range[0]:>6}-{query_range[1]:<6}: {elapsed*1000:.1f} ms")
 
     # Cache hit ratio
-    cache_after = db.command("serverStatus")["wiredTiger"]["cache"]
+    cache_after = db.command("serverStatus").get("wiredTiger", {}).get("cache", {})
     pages_read = cache_after.get('pages read into cache', 0)
     pages_evict = cache_after.get('eviction pages evicted by application threads', 0)
     print(f"\n  Pages read into cache: {pages_read:,}")

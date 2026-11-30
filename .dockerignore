@@ -1,5 +1,7 @@
 .git/
 .env
+*.env
+atlas-credentials.env
 *.pem
 *.key
 *.csr
