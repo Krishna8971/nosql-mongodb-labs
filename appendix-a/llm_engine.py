@@ -18,10 +18,7 @@ from dotenv import load_dotenv
 # Ensure environment is loaded
 load_dotenv()
 
-DEFAULT_API_KEY = os.getenv(
-    "NVIDIA_API_KEY",
-    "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"
-)
+DEFAULT_API_KEY = os.getenv("NVIDIA_API_KEY", "")
 DEFAULT_MODEL = os.getenv("NVIDIA_MODEL", "nvidia/nemotron-3.5-lightning-30b-a3b")
 BASE_URL = os.getenv("NVIDIA_BASE_URL", "https://integrate.api.nvidia.com/v1")
 
@@ -95,6 +92,12 @@ def call_nvidia_llm(
     """Execute LLM inference via NVIDIA NIM endpoint with robust fallback."""
     chosen_model = model or DEFAULT_MODEL
     key = api_key or DEFAULT_API_KEY
+    if not key:
+        return fallback_synthesis(
+            user_query,
+            retrieved_threats,
+            error="NVIDIA_API_KEY not configured in environment/.env"
+        )
     url = f"{BASE_URL}/chat/completions"
 
     system_prompt, user_prompt = build_threat_rag_prompt(user_query, retrieved_threats, platform_scope)
