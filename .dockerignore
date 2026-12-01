@@ -11,9 +11,10 @@ data/
 mongodb.zip
 chapter-14/backups/
 chapter-14/logs/
+lab/chapter-14/backups/
+lab/chapter-14/logs/
 *.log
 __pycache__/
 *.py[cod]
 .venv/
 venv/
-appendix_a/

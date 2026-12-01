@@ -47,24 +47,24 @@ This project implements all **Exercises 1 through 18** from the NoSQL curriculum
 
 ### 2. Install Dependencies
 ```bash
-pip install -r appendix-a/requirements.txt
+pip install -r "Chatbot project/requirements.txt"
 ```
 
 ### 3. Run the Full Exercises 1–18 Demonstration Suite
 ```bash
-python appendix-a/demo_threat_intel.py
+python "Chatbot project/demo_threat_intel.py"
 ```
 This executes all 18 exercises sequentially and outputs detailed execution summaries.
 
 ### 4. Launch the Interactive Streamlit Web UI
 ```bash
-python -m streamlit run appendix-a/streamlit_app.py
+python -m streamlit run "Chatbot project/streamlit_app.py"
 ```
 Open `http://localhost:8501` in your browser.
 
 ### 5. Launch the FastAPI Backend (Optional / REST API)
 ```bash
-python -m uvicorn appendix_a.threat_intel_api:app --host 0.0.0.0 --port 8000 --reload
+python -m uvicorn threat_intel_api:app --app-dir "Chatbot project" --host 0.0.0.0 --port 8000 --reload
 ```
 Interactive Swagger docs available at `http://localhost:8000/docs`.
 

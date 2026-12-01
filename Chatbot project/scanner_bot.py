@@ -19,9 +19,9 @@ import threading
 from datetime import datetime, timezone
 from typing import List, Dict, Any, Optional
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from appendix_a.threat_intel_db import (
+from threat_intel_db import (
     get_mongo_client,
     DB_NAME,
     execute_remediation_transaction,

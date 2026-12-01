@@ -16,10 +16,14 @@ from pymongo import MongoClient
 from dotenv import load_dotenv
 
 load_dotenv()
-# Also load MongoDB Atlas credentials file if present
-_atlas_env = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "atlas-credentials.env")
-if os.path.exists(_atlas_env):
-    load_dotenv(_atlas_env, override=False)
+# Also load MongoDB Atlas credentials and .env from lab/ or repo root
+_lab_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_root_dir = os.path.dirname(_lab_dir)
+for _base in (_lab_dir, _root_dir):
+    for _fname in (".env", "atlas-credentials.env"):
+        _p = os.path.join(_base, _fname)
+        if os.path.exists(_p):
+            load_dotenv(_p, override=False)
 
 _client: MongoClient | None = None
 

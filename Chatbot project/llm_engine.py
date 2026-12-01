@@ -15,8 +15,14 @@ import requests
 from typing import List, Dict, Any, Optional, Tuple
 from dotenv import load_dotenv
 
-# Ensure environment is loaded
+# Ensure environment is loaded from project dir or repo root
 load_dotenv()
+_proj_dir = os.path.dirname(os.path.abspath(__file__))
+_root_dir = os.path.dirname(_proj_dir)
+for _base in (_proj_dir, _root_dir):
+    _p = os.path.join(_base, ".env")
+    if os.path.exists(_p):
+        load_dotenv(_p, override=False)
 
 DEFAULT_API_KEY = os.getenv("NVIDIA_API_KEY", "")
 DEFAULT_MODEL = os.getenv("NVIDIA_MODEL", "nvidia/nemotron-3.5-lightning-30b-a3b")

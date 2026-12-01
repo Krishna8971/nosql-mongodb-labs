@@ -21,7 +21,7 @@ import random
 from datetime import datetime, timezone
 from typing import List, Dict, Any, Optional
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from pymongo import MongoClient, ASCENDING, DESCENDING, TEXT
 from pymongo.read_concern import ReadConcern
@@ -30,9 +30,13 @@ from pymongo.errors import PyMongoError, OperationFailure
 from dotenv import load_dotenv
 
 load_dotenv()
-_atlas_env = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "atlas-credentials.env")
-if os.path.exists(_atlas_env):
-    load_dotenv(_atlas_env, override=False)
+_proj_dir = os.path.dirname(os.path.abspath(__file__))
+_root_dir = os.path.dirname(_proj_dir)
+for _base in (_proj_dir, _root_dir):
+    for _fname in (".env", "atlas-credentials.env"):
+        _p = os.path.join(_base, _fname)
+        if os.path.exists(_p):
+            load_dotenv(_p, override=False)
 
 DB_NAME = os.getenv("THREAT_DB_NAME", "threat_intel_db")
 MONGO_URI = os.getenv("MONGO_URI") or os.getenv("MONGODB_URI") or "mongodb://localhost:27017"

@@ -30,9 +30,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from dotenv import load_dotenv
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from appendix_a.threat_intel_db import (
+from threat_intel_db import (
     get_mongo_client,
     DB_NAME,
     init_threat_db,
@@ -40,8 +40,8 @@ from appendix_a.threat_intel_db import (
     get_threat_analytics,
     semantic_threat_search
 )
-from appendix_a.scanner_bot import PlatformScanner, apply_confirmed_mitigation, get_scanner_daemon
-from appendix_a.llm_engine import call_nvidia_llm, DEFAULT_MODEL
+from scanner_bot import PlatformScanner, apply_confirmed_mitigation, get_scanner_daemon
+from llm_engine import call_nvidia_llm, DEFAULT_MODEL
 
 load_dotenv()
 

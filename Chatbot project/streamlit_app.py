@@ -14,15 +14,15 @@ import time
 import json
 from datetime import datetime, timezone
 
-# Ensure project root is in sys.path
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-if BASE_DIR not in sys.path:
-    sys.path.insert(0, BASE_DIR)
+# Ensure project directory is in sys.path
+PROJ_DIR = os.path.dirname(os.path.abspath(__file__))
+if PROJ_DIR not in sys.path:
+    sys.path.insert(0, PROJ_DIR)
 
 import streamlit as st
 import pandas as pd
 
-from appendix_a.threat_intel_db import (
+from threat_intel_db import (
     get_mongo_client,
     DB_NAME,
     init_threat_db,
@@ -31,8 +31,8 @@ from appendix_a.threat_intel_db import (
     semantic_threat_search,
     execute_remediation_transaction
 )
-from appendix_a.scanner_bot import PlatformScanner, apply_confirmed_mitigation
-from appendix_a.llm_engine import call_nvidia_llm, SUPPORTED_MODELS, DEFAULT_MODEL
+from scanner_bot import PlatformScanner, apply_confirmed_mitigation
+from llm_engine import call_nvidia_llm, SUPPORTED_MODELS, DEFAULT_MODEL
 
 # --- Page Configuration ---
 st.set_page_config(
@@ -574,4 +574,4 @@ with session.start_transaction(read_concern=ReadConcern("snapshot"), write_conce
 
     else:
         st.write("Run the full comprehensive test suite in your console:")
-        st.code("python appendix-a/demo_threat_intel.py", language="bash")
+        st.code('python "Chatbot project/demo_threat_intel.py"', language="bash")

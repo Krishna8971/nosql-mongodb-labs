@@ -33,17 +33,17 @@ import hashlib
 from datetime import datetime, timezone
 from typing import Dict, Any, List
 
-# Ensure appendix_a and project root are in sys.path
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-if BASE_DIR not in sys.path:
-    sys.path.insert(0, BASE_DIR)
+# Ensure project directory is in sys.path
+PROJ_DIR = os.path.dirname(os.path.abspath(__file__))
+if PROJ_DIR not in sys.path:
+    sys.path.insert(0, PROJ_DIR)
 
 from pymongo import MongoClient, ASCENDING, DESCENDING, TEXT, UpdateOne
 from pymongo.read_concern import ReadConcern
 from pymongo.write_concern import WriteConcern
 from pymongo.errors import PyMongoError, OperationFailure
 
-from appendix_a.threat_intel_db import (
+from threat_intel_db import (
     get_mongo_client,
     DB_NAME,
     THREAT_CATALOG,

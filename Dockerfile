@@ -6,26 +6,26 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy configuration and Chapters 1-18
-COPY config/ ./config/
-COPY chapter-01/ ./chapter-01/
-COPY chapter-02/ ./chapter-02/
-COPY chapter-03/ ./chapter-03/
-COPY chapter-04/ ./chapter-04/
-COPY chapter-05/ ./chapter-05/
-COPY chapter-06/ ./chapter-06/
-COPY chapter-07/ ./chapter-07/
-COPY chapter-08/ ./chapter-08/
-COPY chapter-09/ ./chapter-09/
-COPY chapter-10/ ./chapter-10/
-COPY chapter-11/ ./chapter-11/
-COPY chapter-12/ ./chapter-12/
-COPY chapter-13/ ./chapter-13/
-COPY chapter-14/ ./chapter-14/
-COPY chapter-15/ ./chapter-15/
-COPY chapter-16/ ./chapter-16/
-COPY chapter-17/ ./chapter-17/
-COPY chapter-18/ ./chapter-18/
+# Copy configuration and Chapters 1-18 from lab/
+COPY lab/config/ ./config/
+COPY lab/chapter-01/ ./chapter-01/
+COPY lab/chapter-02/ ./chapter-02/
+COPY lab/chapter-03/ ./chapter-03/
+COPY lab/chapter-04/ ./chapter-04/
+COPY lab/chapter-05/ ./chapter-05/
+COPY lab/chapter-06/ ./chapter-06/
+COPY lab/chapter-07/ ./chapter-07/
+COPY lab/chapter-08/ ./chapter-08/
+COPY lab/chapter-09/ ./chapter-09/
+COPY lab/chapter-10/ ./chapter-10/
+COPY lab/chapter-11/ ./chapter-11/
+COPY lab/chapter-12/ ./chapter-12/
+COPY lab/chapter-13/ ./chapter-13/
+COPY lab/chapter-14/ ./chapter-14/
+COPY lab/chapter-15/ ./chapter-15/
+COPY lab/chapter-16/ ./chapter-16/
+COPY lab/chapter-17/ ./chapter-17/
+COPY lab/chapter-18/ ./chapter-18/
 
 ENV PYTHONPATH=/app
 ENV MONGO_URI=mongodb://host.docker.internal:27017
